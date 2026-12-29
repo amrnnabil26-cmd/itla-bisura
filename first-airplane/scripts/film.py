@@ -9,7 +9,7 @@ S = [
 (3, 10, 10, "No engine light enough existed. So they built one.", "In nineteen oh three, two brothers|who repaired bicycles in Dayton, Ohio,|decided the engine|would be the easy part.|There was no engine.", "In 1903, two brothers|who repaired bicycles in Dayton, Ohio,|decided the engine|would be the easy part.|There was no engine."),
 (4, 20, 10, "Charlie Taylor. Six weeks. 12 horsepower.", "Nothing on the market|was light enough.|Their mechanic, Charlie Taylor,|built one in six weeks.|Four cylinders. Twelve horsepower.", "Nothing on the market|was light enough.|Their mechanic, Charlie Taylor,|built one in 6 weeks.|4 cylinders. 12 horsepower."),
 (5, 30, 10, "40 ft 4 in wingspan. 21 ft 1 in long.", "The wings came first.|Spruce for every straight piece.|Forty feet four inches across.|The whole machine,|twenty one feet one inch long.", "The wings came first.|Spruce for every straight piece.|40 feet 4 inches across.|The whole machine,|21 feet 1 inch long."),
-(6, 40, 8, "510 square feet of wing. Curved ribs of ash.", "The curves were ash,|bent into ribs,|with a shallow camber of one in twenty.", "The curves were ash,|bent into ribs,|with a shallow camber of 1 in 20."),
+(6, 40, 8, "510 square feet of wing. Curved ribs of ash.", "The curves were ash,|bent into ribs,|with a shallow camber|of one in twenty.", "The curves were ash,|bent into ribs,|with a shallow camber|of 1 in 20."),
 (7, 48, 10, "Unbleached cotton muslin, sealed with paraffin.", "Then muslin. Ordinary cotton,|stitched to every rib,|sealed with paraffin|the way the boatmen sealed sails.", "Then muslin. Ordinary cotton,|stitched to every rib,|sealed with paraffin|the way the boatmen sealed sails."),
 (8, 58, 8, "12 hp at 1,025 rpm. 180 lb.", "The engine sat right|of the centre line.|The pilot lay left of it,|face down, to balance it.", "The engine sat right|of the centre line.|The pilot lay left of it,|face down, to balance it."),
 (9, 66, 10, "One chain crossed. Two propellers turning opposite ways.", "Bicycle technology did the rest.|Chain and sprockets,|one chain crossed over,|so the two propellers|turned opposite ways.", "Bicycle technology did the rest.|Chain and sprockets,|one chain crossed over,|so the two propellers|turned opposite ways."),
@@ -19,9 +19,9 @@ S = [
 (13, 106, 8, "December 17, 1903. Wind 20 to 27 mph. Freezing.", "Wilbur had won the toss|three days earlier,|and stalled after a hundred and five feet.|They repaired it.", "Wilbur had won the toss|3 days earlier,|and stalled after 105 feet.|They repaired it."),
 (14, 114, 8, "10:35 a.m. 12 seconds. 120 feet.", "At ten thirty five, Orville flew.|Twelve seconds. A hundred and twenty feet.|His brother ran beside him.", "At 10:35, Orville flew.|12 seconds. 120 feet.|His brother ran beside him."),
 (15, 122, 6, "175 ft. 200 ft. Then 852 ft in 59 seconds.", "Then Wilbur. Eight hundred and fifty two feet,|in fifty nine seconds.", "Then Wilbur. 852 feet,|in 59 seconds."),
-(16, 128, 6, "It never flew again.", "Minutes later a gust picked it up|and rolled it over.|It never flew again.", "Minutes later a gust picked it up|and rolled it over.|It never flew again."),
+(16, 128, 6, "It never flew again.", "Minutes later a gust|rolled it over.|It never flew again.", "Minutes later a gust|rolled it over.|It never flew again."),
 (17, 134, 5, "Four flights. Longest, 59 seconds.", "The telegram home said fifty seven seconds.|It was fifty nine.", "The telegram home said 57 seconds.|It was 59."),
-(18, 139, 4, "Smithsonian National Air and Space Museum. A piece of its wing fabric flew on Mars in 2021.", "It is in the Smithsonian.|A piece flew on Mars.", "It is in the Smithsonian.|A piece flew on Mars."),
+(18, 139, 4, "Smithsonian National Air and Space Museum. A piece of its wing fabric flew on Mars in 2021.", "Now in the Smithsonian.|A piece flew on Mars.", "Now in the Smithsonian.|A piece flew on Mars."),
 ]
 FACTS = {k: dict(imperial=i, metric=m) for k, i, m in [
  ('wingspan', '40 ft 4 in', '12.29 m'), ('wingspan_extra_right', '4 in', '10 cm'), ('length', '21 ft 1 in', '6.43 m'), ('height', '9 ft 4 in', '2.85 m'),

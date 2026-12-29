@@ -240,7 +240,7 @@
    12
   ],
   "card": "It never flew again.",
-  "narration": "Minutes later a gust picked it up and rolled it over. It never flew again."
+  "narration": "Minutes later a gust rolled it over. It never flew again."
  },
  {
   "id": 17,
@@ -269,6 +269,6 @@
    12
   ],
   "card": "Smithsonian National Air and Space Museum. A piece of its wing fabric flew on Mars in 2021.",
-  "narration": "It is in the Smithsonian. A piece flew on Mars."
+  "narration": "Now in the Smithsonian. A piece flew on Mars."
  }
 ]

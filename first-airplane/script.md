@@ -17,6 +17,6 @@
 | 13 | 1:46 | Wilbur had won the toss three days earlier, and stalled after a hundred and five feet. They repaired it. |
 | 14 | 1:54 | At ten thirty five, Orville flew. Twelve seconds. A hundred and twenty feet. His brother ran beside him. |
 | 15 | 2:02 | Then Wilbur. Eight hundred and fifty two feet, in fifty nine seconds. |
-| 16 | 2:08 | Minutes later a gust picked it up and rolled it over. It never flew again. |
+| 16 | 2:08 | Minutes later a gust rolled it over. It never flew again. |
 | 17 | 2:14 | The telegram home said fifty seven seconds. It was fifty nine. |
-| 18 | 2:19 | It is in the Smithsonian. A piece flew on Mars. |
+| 18 | 2:19 | Now in the Smithsonian. A piece flew on Mars. |
