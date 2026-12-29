@@ -1,0 +1,167 @@
+{
+ "wingspan": {
+  "imperial": "40 ft 4 in",
+  "metric": "12.29 m"
+ },
+ "wingspan_extra_right": {
+  "imperial": "4 in",
+  "metric": "10 cm"
+ },
+ "length": {
+  "imperial": "21 ft 1 in",
+  "metric": "6.43 m"
+ },
+ "height": {
+  "imperial": "9 ft 4 in",
+  "metric": "2.85 m"
+ },
+ "wing_area": {
+  "imperial": "510 sq ft",
+  "metric": "47.4 sq m"
+ },
+ "chord": {
+  "imperial": "6 ft 6 in",
+  "metric": null
+ },
+ "camber": {
+  "imperial": "1 in 20",
+  "metric": null
+ },
+ "anhedral": {
+  "imperial": "10 in",
+  "metric": "25 cm"
+ },
+ "gap": {
+  "imperial": "6 ft 2 in",
+  "metric": "1.89 m"
+ },
+ "elevator_area": {
+  "imperial": "48 sq ft",
+  "metric": null
+ },
+ "rudder_area": {
+  "imperial": "21 sq ft",
+  "metric": null
+ },
+ "empty_weight": {
+  "imperial": "605 lb",
+  "metric": "274 kg"
+ },
+ "loaded_weight": {
+  "imperial": "750 lb",
+  "metric": "341 kg"
+ },
+ "pilot_weight": {
+  "imperial": "145 lb",
+  "metric": "66 kg"
+ },
+ "wire": {
+  "imperial": "15 gauge",
+  "metric": null
+ },
+ "cylinders": {
+  "imperial": "4",
+  "metric": null
+ },
+ "power": {
+  "imperial": "12 hp",
+  "metric": "8.9 kW"
+ },
+ "engine_rpm": {
+  "imperial": "1,025 rpm",
+  "metric": null
+ },
+ "bore_stroke": {
+  "imperial": "4 in",
+  "metric": null
+ },
+ "displacement": {
+  "imperial": "201 cu in",
+  "metric": "3.3 L"
+ },
+ "engine_weight": {
+  "imperial": "180 lb",
+  "metric": "82 kg"
+ },
+ "engine_build": {
+  "imperial": "6 weeks",
+  "metric": null
+ },
+ "propellers": {
+  "imperial": "2",
+  "metric": null
+ },
+ "propeller_diameter": {
+  "imperial": "8 ft 6 in",
+  "metric": "2.59 m"
+ },
+ "propeller_spacing": {
+  "imperial": "10 ft",
+  "metric": null
+ },
+ "laminations": {
+  "imperial": "3",
+  "metric": null
+ },
+ "airfoil": {
+  "imperial": "No. 9",
+  "metric": null
+ },
+ "reduction": {
+  "imperial": "23 to 8",
+  "metric": null
+ },
+ "propeller_rpm": {
+  "imperial": "350 rpm",
+  "metric": null
+ },
+ "axes": {
+  "imperial": "3",
+  "metric": null
+ },
+ "rail": {
+  "imperial": "60 ft of 2x4",
+  "metric": "18 m"
+ },
+ "date": {
+  "imperial": "December 17, 1903",
+  "metric": null
+ },
+ "wind": {
+  "imperial": "20 to 27 mph",
+  "metric": null
+ },
+ "flight1": {
+  "imperial": "10:35 a.m., 12 seconds, 120 ft, 10 ft up, 6.8 mph ground, 34 mph air",
+  "metric": "37 m, 3 m up"
+ },
+ "flight2": {
+  "imperial": "175 ft, 12 seconds",
+  "metric": "53 m"
+ },
+ "flight3": {
+  "imperial": "200 ft, 15 seconds, 12 to 14 ft up",
+  "metric": "61 m"
+ },
+ "flight4": {
+  "imperial": "852 ft, 59 seconds",
+  "metric": "260 m"
+ },
+ "telegram_error": {
+  "imperial": "57 seconds",
+  "metric": null
+ },
+ "attempt_dec_14": {
+  "imperial": "105 ft, 3.5 seconds, December 14, 3 days earlier",
+  "metric": null
+ },
+ "flights": {
+  "imperial": "4",
+  "metric": null
+ },
+ "mars_swatch": {
+  "imperial": "2021",
+  "metric": null,
+  "note": "Not in the locked sheet (section 3); comes from the on-screen card given for shot 18"
+ }
+}

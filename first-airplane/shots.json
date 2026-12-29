@@ -1,0 +1,274 @@
+[
+ {
+  "id": 1,
+  "start": 0,
+  "duration": 3,
+  "image_prompt": "Photoreal 1903 archival reconstruction, vertical 9:16. Extreme wide shot on a flat grey sand plain under a pale winter sky. A wood-and-muslin biplane hangs two feet above a wooden rail, just airborne, nose up slightly, propeller a translucent blur. A tall man in a dark wool suit and flat cap runs beside the right wing, one hand still on a strut, sand kicked up behind his boots. Frozen moment, low sun behind the machine, fine 35 mm grain, desaturated except the honey colour of the spruce.",
+  "camera": "locked off, slow 4 percent push in.",
+  "techniques": [
+   3,
+   10,
+   12
+  ],
+  "card": "120 feet. 12 seconds.",
+  "narration": "One hundred and twenty feet. Twelve seconds."
+ },
+ {
+  "id": 2,
+  "start": 3,
+  "duration": 7,
+  "image_prompt": "Photoreal 1903, vertical 9:16. Wide shot from behind two men in long dark coats and flat caps standing on a low sand dune, looking at a biplane parked on the sand below them, wings covered in pale unbleached cloth, twin rudders at the back. Big empty winter sky, thin marine haze on the horizon, dune grass bending hard in the wind, footprints in wet sand. Cold, grey-blue light, no sun disc, sea haze softening the distance.",
+  "camera": "slow handheld drift, as if from a tripod nudged by wind.",
+  "techniques": [
+   7,
+   9,
+   12
+  ],
+  "card": "Kill Devil Hills, North Carolina. December 1903.",
+  "narration": "That was the whole first flight. Everything since is the same trick, done longer."
+ },
+ {
+  "id": 3,
+  "start": 10,
+  "duration": 10,
+  "image_prompt": "Photoreal 1903 interior, vertical 9:16. A cluttered bicycle repair shop in Dayton, Ohio: bicycle frames hanging from the ceiling, spoked wheels stacked against a wall, tools on a bench, sawdust and metal filings. Two men in shirt sleeves and aprons, one tall and balding, one smaller with a moustache, bent over a large technical drawing spread on the bench, its surface weighted at the corners. Single window light from the left, dust in the air, warm tungsten and cold daylight mixed.",
+  "camera": "slow dolly right at bench height, 50 mm.",
+  "techniques": [
+   2,
+   4,
+   9,
+   12
+  ],
+  "card": "No engine light enough existed. So they built one.",
+  "narration": "In nineteen oh three, two brothers who repaired bicycles in Dayton, Ohio, decided the engine would be the easy part. There was no engine."
+ },
+ {
+  "id": 4,
+  "start": 20,
+  "duration": 10,
+  "image_prompt": "Photoreal 1903 workshop macro, vertical 9:16. A young mechanic in a work apron and rolled sleeves leans into a lathe, boring a cylinder out of a raw cast aluminium block, metal chips curling off the tool, oil on his forearms. Behind him on a bench, a four-cylinder inline engine block half assembled, cast aluminium crankcase, cast iron pistons laid in a row on a cloth. Raking window light, sharp specular on the machined aluminium, deep shadow in the shop.",
+  "camera": "85 mm, rack focus from his hands to the crankcase.",
+  "techniques": [
+   2,
+   6,
+   12
+  ],
+  "card": "Charlie Taylor. Six weeks. 12 horsepower.",
+  "narration": "Nothing on the market was light enough. Their mechanic, Charlie Taylor, built one in six weeks. Four cylinders. Twelve horsepower."
+ },
+ {
+  "id": 5,
+  "start": 30,
+  "duration": 10,
+  "image_prompt": "Photoreal 1903 assembly, vertical 9:16. A long low workshop floor with two straight spruce spars laid parallel, forty feet apart, honey-coloured timber with visible grain and knots, fresh saw cuts pale at the ends. A man kneels between them sighting down the spar with one eye closed. Chalk marks on the floor, wood shavings, a hand plane resting on a trestle. Overhead skylight, soft top light, long shadows on the boards.",
+  "camera": "slow lateral truck along the spar, 35 mm, shallow depth so the near timber slides past.",
+  "techniques": [
+   2,
+   4,
+   1,
+   12
+  ],
+  "card": "40 ft 4 in wingspan. 21 ft 1 in long.",
+  "narration": "The wings came first. Spruce for every straight piece. Forty feet four inches across. The whole machine, twenty one feet one inch long."
+ },
+ {
+  "id": 6,
+  "start": 40,
+  "duration": 8,
+  "image_prompt": "Photoreal 1903 workshop close shot, vertical 9:16. A row of pale ash wing ribs, each a thin curved wooden bow with a shallow 1-in-20 camber, standing on edge in a rack, newly steam-bent, one rib held in a man's hands against the light so the curve reads clearly. Sawdust on his cuffs, a bending jig with clamps behind him. Warm side light, ash grain pale and tight.",
+  "camera": "85 mm, slow tilt up the row of ribs.",
+  "techniques": [
+   4,
+   2,
+   12
+  ],
+  "card": "510 square feet of wing. Curved ribs of ash.",
+  "narration": "The curves were ash, bent into ribs, with a shallow camber of one in twenty."
+ },
+ {
+  "id": 7,
+  "start": 48,
+  "duration": 10,
+  "image_prompt": "Photoreal 1903 close shot, vertical 9:16. Hands stitching unbleached cotton muslin to a wing rib with a curved needle and waxed thread, the fine weave visible at thread level, the cloth puckering at each stitch, a torn edge with loose fibres catching the light. Behind it the wing frame, half covered, ribs showing through the cloth as pale shadows. Backlit by low sun so the muslin glows translucent and the stitching casts tiny shadows onto the fabric beneath.",
+  "camera": "85 mm macro, locked off, tiny wind flutter in the cloth.",
+  "techniques": [
+   5,
+   2,
+   3,
+   1,
+   9,
+   12
+  ],
+  "card": "Unbleached cotton muslin, sealed with paraffin.",
+  "narration": "Then muslin. Ordinary cotton, stitched to every rib, sealed with paraffin the way the boatmen sealed sails."
+ },
+ {
+  "id": 8,
+  "start": 58,
+  "duration": 8,
+  "image_prompt": "Photoreal 1903 assembly, vertical 9:16. Four men lift a heavy four-cylinder engine into the gap between the wings of the biplane, one man steadying it from below, another guiding a mounting bolt with a spanner. The engine sits right of the machine's centreline, its cast aluminium crankcase dull grey, a copper water jacket along the cylinders, a small one-gallon fuel tank hung on a wing strut above. Sand ground, cold flat light, breath vapour.",
+  "camera": "35 mm, low angle, slow push in.",
+  "techniques": [
+   6,
+   2,
+   3,
+   12
+  ],
+  "card": "12 hp at 1,025 rpm. 180 lb.",
+  "narration": "The engine sat right of the centre line. The pilot lay left of it, face down, to balance it."
+ },
+ {
+  "id": 9,
+  "start": 66,
+  "duration": 10,
+  "image_prompt": "Photoreal 1903 macro, vertical 9:16. Close on a bicycle-style sprocket and roller chain running from an engine shaft to two propeller shafts, one chain crossed over itself in a figure to reverse the direction of one propeller, sprocket teeth bright where the chain has polished them, grease at the pins. A man's fingers tension the chain. The two propellers wait out of focus in the background, blades of laminated spruce.",
+  "camera": "50 mm, slow orbit around the sprockets, shallow depth.",
+  "techniques": [
+   2,
+   6,
+   11,
+   12
+  ],
+  "card": "One chain crossed. Two propellers turning opposite ways.",
+  "narration": "Bicycle technology did the rest. Chain and sprockets, one chain crossed over, so the two propellers turned opposite ways."
+ },
+ {
+  "id": 10,
+  "start": 76,
+  "duration": 10,
+  "image_prompt": "Photoreal 1903 close shot, vertical 9:16. Two large two-bladed wooden propellers, each eight and a half feet across, mounted behind the wings about ten feet apart, blades built from three laminations of spruce, tips wrapped in duck canvas, painted dull aluminium that is worn at the leading edge. One blade shows its twist and airfoil section against the pale sky. A man's hand turns the near propeller slowly, checking clearance.",
+  "camera": "50 mm, low angle looking up at the blades against the sky, slow rise.",
+  "techniques": [
+   4,
+   2,
+   1,
+   7,
+   12
+  ],
+  "card": "8 ft 6 in each. Cut to a shape from their own wind tunnel.",
+  "narration": "Eight foot six across, three layers of spruce, cut to a shape from their own wind tunnel. The tips were wrapped in canvas."
+ },
+ {
+  "id": 11,
+  "start": 86,
+  "duration": 12,
+  "image_prompt": "Photoreal 1903 detail, vertical 9:16. Close on the pilot's station: a wooden hip cradle slung on the lower wing, wire cables running from it out along the wing to the trailing edge and back to the rudder horns, turnbuckles bright where they are adjusted. A man lies face down in position on the lower wing, head forward, hands on a lever and a strut, his weight in the cradle. Another man crouches at the wingtip and twists the trailing edge to demonstrate the warp; the fabric moves and the rear rudder swings with it.",
+  "camera": "35 mm, slow arc from the cradle out to the warping wingtip, then to the rudders.",
+  "techniques": [
+   6,
+   11,
+   5,
+   1,
+   12
+  ],
+  "card": "Hips warp the wings. The same wires turn the rudder. Three axes.",
+  "narration": "This is the invention. He swings his hips, wires twist the wings, and the same wires swing the rudder. Bank and turn, together. The elevator in front sets the climb."
+ },
+ {
+  "id": 12,
+  "start": 98,
+  "duration": 8,
+  "image_prompt": "Photoreal 1903, vertical 9:16. A sixty-foot launch rail of 2x4s laid end to end on edge across flat sand, a small wooden dolly with two bicycle-hub wheels sitting on it, the biplane above the dolly on its skids, a restraining wire taut at the nose. Four men in coats and caps push and lift the machine into line, boots sinking in wet sand. Wind moving the cloth, low cloud, cold flat light.",
+  "camera": "24 mm wide, slow truck alongside the rail so the timber sleepers pass in the foreground.",
+  "techniques": [
+   1,
+   6,
+   7,
+   9,
+   12
+  ],
+  "card": "60 feet of 2x4. No wheels, no runway.",
+  "narration": "No wheels. Sixty feet of timber, a dolly on bicycle hubs, and a wire holding it back."
+ },
+ {
+  "id": 13,
+  "start": 106,
+  "duration": 8,
+  "image_prompt": "Photoreal 1903, vertical 9:16. Two men in heavy dark coats stand either side of the machine in freezing wind on the sand, collars up, breath vapour blowing sideways, ice in a puddle at their feet, the sea a grey line behind the dunes. One man holds a coin in his gloved fingers, the other has his hands in his pockets. Pale, cold, overcast light with one break of low sun on the horizon.",
+  "camera": "50 mm, slow push in on their faces, handheld.",
+  "techniques": [
+   9,
+   2,
+   7,
+   12
+  ],
+  "card": "December 17, 1903. Wind 20 to 27 mph. Freezing.",
+  "narration": "Wilbur had won the toss three days earlier, and stalled after a hundred and five feet. They repaired it."
+ },
+ {
+  "id": 14,
+  "start": 114,
+  "duration": 8,
+  "image_prompt": "Photoreal 1903, vertical 9:16, the reconstructed moment of the famous photograph: the biplane a few feet above the rail, just airborne, nose high, propellers blurred to discs, the tall man running beside the right wing with one hand just released from the strut, the other man prone at the controls with his head forward, sand and dust trailing beneath, five onlookers in coats standing still behind. Low sun, hard shadows, motion in the sand spray.",
+  "camera": "35 mm, locked off, then a 3 percent push.",
+  "techniques": [
+   3,
+   10,
+   11,
+   9,
+   12
+  ],
+  "card": "10:35 a.m. 12 seconds. 120 feet.",
+  "narration": "At ten thirty five, Orville flew. Twelve seconds. A hundred and twenty feet. His brother ran beside him."
+ },
+ {
+  "id": 15,
+  "start": 122,
+  "duration": 6,
+  "image_prompt": "Photoreal 1903, vertical 9:16. Three quick views of the same machine in the same grey light on the same sand: a wide shot of it in the air at treetop height with a man running below, a closer shot from behind the wings as it settles onto the sand in a slide of dust, and a low shot of it coming toward the camera with the elevator working. Consistent wind, consistent light, consistent machine.",
+  "camera": "three short locked-off setups, cut on the beat, no camera movement.",
+  "techniques": [
+   10,
+   11,
+   3,
+   12
+  ],
+  "card": "175 ft. 200 ft. Then 852 ft in 59 seconds.",
+  "narration": "Then Wilbur. Eight hundred and fifty two feet, in fifty nine seconds."
+ },
+ {
+  "id": 16,
+  "start": 128,
+  "duration": 6,
+  "image_prompt": "Photoreal 1903, vertical 9:16. The biplane caught by a gust on the sand beside two low wooden camp buildings, lifting and rolling over onto its back, one wingtip digging in, fabric buckling, a man in a coat lunging toward a spar and missing, another man knocked down and rolling with the machine. Dust and sand driving across frame, harsh flat light, no drama lighting.",
+  "camera": "24 mm, handheld, shaking with the wind, slight tilt.",
+  "techniques": [
+   11,
+   5,
+   9,
+   10,
+   12
+  ],
+  "card": "It never flew again.",
+  "narration": "Minutes later a gust picked it up and rolled it over. It never flew again."
+ },
+ {
+  "id": 17,
+  "start": 134,
+  "duration": 5,
+  "image_prompt": "Photoreal 1903 interior, vertical 9:16. A telegraph key and a thin paper telegram slip on a wooden counter in a small weather bureau office, a clerk's ink-stained fingers resting beside it, the message in pencil capitals barely readable as a short line of words. Warm lamp light against cold window light, shallow focus on the paper edge.",
+  "camera": "85 mm macro, slow rack focus from the key to the paper.",
+  "techniques": [
+   2,
+   8,
+   4,
+   12
+  ],
+  "card": "Four flights. Longest, 59 seconds.",
+  "narration": "The telegram home said fifty seven seconds. It was fifty nine."
+ },
+ {
+  "id": 18,
+  "start": 139,
+  "duration": 4,
+  "image_prompt": "Photoreal museum interior, vertical 9:16. The original Wright Flyer hanging in a dark gallery, lit from below, its muslin pale and aged, the same machine the film just built, seen now at rest. Slow push in on the front elevator and the two propellers. Quiet, still, no people.",
+  "camera": "35 mm, very slow push, locked horizon.",
+  "techniques": [
+   3,
+   2,
+   12
+  ],
+  "card": "Smithsonian National Air and Space Museum. A piece of its wing fabric flew on Mars in 2021.",
+  "narration": "It is in the Smithsonian. A piece flew on Mars."
+ }
+]
