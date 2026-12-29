@@ -1,0 +1,130 @@
+{
+ "non_manifold_edges": {},
+ "unapplied_transforms": [],
+ "mesh_vertices": 23633,
+ "unnormalised_or_unweighted_vertices": 0,
+ "keyed_scale_or_object_channels": [],
+ "objects_with_own_animation": [],
+ "clip": {
+  "hand_or_forearm_intersections": {},
+  "arm_self_intersections": {},
+  "arm_volume_range": [
+   427415,
+   434211
+  ],
+  "rigid_part_edge_change_max": 0.0001486028277999929,
+  "bone_scale_error_max": 2.384185791015625e-06,
+  "bone_length_change_max": 0.00012850261027486098,
+  "lowest_shoe_point": 0.4955640062689781,
+  "ankle_off_target_max": 0.005711650073872085
+ },
+ "elbow": {
+  "0": {
+   "skinning_only": {
+    "volume": 1.0,
+    "crossings": 0
+   },
+   "corrected": {
+    "volume": 1.0,
+    "crossings": 0
+   },
+   "key_values": {
+    "elbow_045": 0.0,
+    "elbow_090": 0.0,
+    "elbow_120": 0.0
+   }
+  },
+  "45": {
+   "skinning_only": {
+    "volume": 0.978,
+    "crossings": 0
+   },
+   "corrected": {
+    "volume": 1.0,
+    "crossings": 0
+   },
+   "key_values": {
+    "elbow_045": 1.0,
+    "elbow_090": 0.0,
+    "elbow_120": 0.0
+   }
+  },
+  "90": {
+   "skinning_only": {
+    "volume": 0.923,
+    "crossings": 0
+   },
+   "corrected": {
+    "volume": 1.0,
+    "crossings": 0
+   },
+   "key_values": {
+    "elbow_045": 0.0,
+    "elbow_090": 1.0,
+    "elbow_120": 0.0
+   }
+  },
+  "120": {
+   "skinning_only": {
+    "volume": 0.885,
+    "crossings": 53
+   },
+   "corrected": {
+    "volume": 1.0,
+    "crossings": 0
+   },
+   "key_values": {
+    "elbow_045": 0.0,
+    "elbow_090": 0.0,
+    "elbow_120": 1.0
+   }
+  }
+ },
+ "elbow_worst_0_to_120": [
+  1.0,
+  1.017,
+  0
+ ],
+ "wrist": {
+  "bend_90": {
+   "hand_volume": 0.986,
+   "stub_vertices_inside_cuff": 828,
+   "widest_stub_radius": 65.8
+  },
+  "bend_-90": {
+   "hand_volume": 0.986,
+   "stub_vertices_inside_cuff": 636,
+   "widest_stub_radius": 65.8
+  },
+  "side_90": {
+   "hand_volume": 0.986,
+   "stub_vertices_inside_cuff": 685,
+   "widest_stub_radius": 67.1
+  },
+  "twist_90": {
+   "hand_volume": 0.974,
+   "stub_vertices_inside_cuff": 289,
+   "widest_stub_radius": 12.8
+  }
+ },
+ "shoulder": {
+  "45": {
+   "torso_volume": 1.0,
+   "key": 0.0,
+   "torso_self_crossings": 0,
+   "arm_still_seated_in_torso": true
+  },
+  "90": {
+   "torso_volume": 1.01,
+   "key": 1.0,
+   "torso_self_crossings": 0,
+   "arm_still_seated_in_torso": true
+  },
+  "130": {
+   "torso_volume": 1.01,
+   "key": 1.0,
+   "torso_self_crossings": 0,
+   "arm_still_seated_in_torso": true
+  }
+ }
+}

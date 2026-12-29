@@ -1,0 +1,62 @@
+{
+ "Arm.R": {
+  "verts": 986,
+  "wrong_verts": 447,
+  "worst": 1.0,
+  "unweighted": 0
+ },
+ "Hand.R": {
+  "verts": 1314,
+  "wrong_verts": 0,
+  "worst": 0.0,
+  "unweighted": 0
+ },
+ "Leg.R": {
+  "verts": 602,
+  "wrong_verts": 152,
+  "worst": 1.0,
+  "unweighted": 0
+ },
+ "Shoe.R": {
+  "verts": 226,
+  "wrong_verts": 156,
+  "worst": 0.461,
+  "unweighted": 0
+ },
+ "Arm.L": {
+  "verts": 986,
+  "wrong_verts": 422,
+  "worst": 1.0,
+  "unweighted": 0
+ },
+ "Hand.L": {
+  "verts": 1314,
+  "wrong_verts": 0,
+  "worst": 0.0,
+  "unweighted": 0
+ },
+ "Leg.L": {
+  "verts": 602,
+  "wrong_verts": 152,
+  "worst": 1.0,
+  "unweighted": 0
+ },
+ "Shoe.L": {
+  "verts": 226,
+  "wrong_verts": 162,
+  "worst": 0.478,
+  "unweighted": 0
+ },
+ "Hoodie": {
+  "verts": 1346,
+  "wrong_verts": 1142,
+  "worst": 1.0,
+  "unweighted": 0
+ },
+ "Neck": {
+  "verts": 122,
+  "wrong_verts": 0,
+  "worst": 0.0,
+  "unweighted": 0
+ }
+}

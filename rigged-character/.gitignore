@@ -1,0 +1,5 @@
+scripts/__pycache__/
+*.blend1
+# rebuilt by scripts/render_all.sh
+frames/dark/
+test_5s_transparent.mov
