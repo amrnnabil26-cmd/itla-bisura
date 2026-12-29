@@ -57,7 +57,7 @@ F1, F2 = '/usr/share/fonts/opentype/inter/Inter-Medium.otf', '/usr/share/fonts/o
 def text(lines, size, y_bottom=None, y_top=None, x=None, font=F1, gap=1.26):
     f = ImageFont.truetype(font, size); im = Image.new('L', (W, H)); d = ImageDraw.Draw(im); lh = int(size * gap); y = y_top if y_top else y_bottom - lh * (len(lines) - 1) - f.getbbox('Ag')[3]; box = []
     for l in lines: w = d.textlength(l, font=f); X = x if x is not None else (W - w) / 2; assert 50 <= X and X + w <= W - 50, l; d.text((X, y), l, 255, font=f); box.append((y + f.getbbox(l)[1], y + f.getbbox(l)[3])); y += lh
-    m = np.asarray(im, np.float32) / 255; s = np.clip(cv2.GaussianBlur(np.roll(m, 3, 0), (0, 0), 5) * 1.9, 0, 1); return m, s, box
+    m = np.asarray(im, np.float32) / 255; s = np.clip(cv2.GaussianBlur(np.roll(m, 3, 0), (0, 0), 7) * 2.7, 0, 1); return m, s, box
 def wrap(t, n):
     L = ['']
     for w in t.split(): L = L + [w] if len(L[-1]) + len(w) + 1 > n and L[-1] else L[:-1] + [(L[-1] + ' ' + w).strip()]
@@ -114,7 +114,7 @@ def shot(sid):
         if sel: Image.fromarray(o).save(f'{RD}/cut/s{sid:02d}_{f:03d}.png')
         else: p.stdin.write(o.tobytes())
     if p: p.stdin.close(); assert p.wait() == 0; os.replace(out + '.tmp.mkv', out)
-MOVES = {1: dict(push=.04, dust=.55, hor=.545), 2: dict(drift=1.4, move=(7, 0), push=.01, dust=.45, hor=.40, haze=.03, wind=.6), 3: dict(move=(13, 0), motes=1), 4: dict(move=(5, 0), push=.02, motes=1, rack=[(0, 0), (3.4, 0), (6.6, 2), (10, 2)]), 5: dict(move=(22, 0), motes=1), 6: dict(move=(5, 14), pan=(0, 26), motes=1), 7: dict(flutter=1), 8: dict(push=.055, move=(5, 0)), 9: dict(move=(21, 0)), 10: {}, 11: dict(cuts=[112, 238]), 12: dict(dust=.5, hor=.5), 13: dict(push=.07, drift=1., dust=.35, hor=.60), 14: dict(push=.03, dust=.8, hor=.545), 15: dict(cuts=[60, 120], dust=.6, hor=.57), 16: dict(shake=1, dust=2.2, hor=.52, haze=.13, wind=1.7), 17: dict(move=(6, 0), rack=[(0, 0), (.8, 0), (2.4, 2), (5, 2)]), 18: dict(push=.04)}
+MOVES = {1: dict(push=.04, dust=.55, hor=.545), 2: dict(drift=1.4, move=(7, 0), push=.01, dust=.45, hor=.40, haze=.03, wind=.6), 3: dict(move=(13, 0), motes=1), 4: dict(move=(5, 0), push=.02, motes=1, rack=[(0, 0), (3.4, 0), (6.6, 2), (10, 2)]), 5: dict(move=(8, 0), pan=(14, 0), motes=1), 6: dict(move=(5, 14), pan=(0, 26), motes=1), 7: dict(flutter=1), 8: dict(push=.055), 9: dict(pan=(21, 0), push=.03), 10: {}, 11: dict(cuts=[112, 238]), 12: dict(dust=.5, hor=.5), 13: dict(push=.07, drift=1., dust=.35, hor=.60), 14: dict(push=.03, dust=.8, hor=.545), 15: dict(cuts=[60, 120], dust=.6, hor=.57), 16: dict(shake=1, dust=2.2, hor=.52, haze=.13, wind=1.7), 17: dict(move=(6, 0), rack=[(0, 0), (.8, 0), (2.4, 2), (5, 2)]), 18: dict(push=.09)}
 if __name__ == '__main__':
     if sys.argv[1] == 'join':
         open(f'{RD}/cut/l.txt', 'w').write(''.join(f"file '{RD}/cut/s{s[0]:02d}.mkv'\n" for s in S)); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{RD}/cut/l.txt', '-i', f'{R}/audio/mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium', '-b:v', '17M', '-maxrate', '20M', '-bufsize', '24M', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', '143', '-movflags', '+faststart', f'{R}/first-airplane.mp4'], check=True)
