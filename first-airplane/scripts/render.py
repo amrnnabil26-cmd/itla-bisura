@@ -31,14 +31,9 @@ else:
     else:
         r.use_motion_blur = True; a, b = int(A.get('from', 0)), int(A.get('to', n)); a, b = max(0, a), min(n, b)
         if D.get('movers'):
-            ms = {o.name for o in mv}
-            for o in s.objects:
-                if o.type == 'MESH' and o.name not in ms:
-                    if o.name.startswith('Sand'): o.is_shadow_catcher = True; o.data.materials[0] = plain((.36, .32, .27))
-                    else: o.hide_render = True
-            r.film_transparent = True; r.use_border = True; r.use_crop_to_border = False; r.image_settings.color_mode = 'RGBA'
-        L = list(range(a, b, D['step']))
-        if D['step'] > 1: L = sorted({*L, *[q - 1 for q in cuts if a <= q - 1 < b], *[q for q in cuts if a <= q < b], *([n - 1] if b == n else [])})
+            r.use_border = True; r.use_crop_to_border = False; r.image_settings.color_mode = 'RGBA'
+        st = int(A.get('step', D['step'])); L = list(range(a, b, st))
+        if st > 1: L = sorted({*L, *[q - 1 for q in cuts if a <= q - 1 < b], *[q for q in cuts if a <= q < b], *([n - 1] if b == n else [])})
         for f in L:
             p = f"{A['out']}/f{f:04d}.exr"
             if os.path.exists(p): continue

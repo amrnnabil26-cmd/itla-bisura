@@ -78,9 +78,13 @@ def shot(sid):
     else:
         fr = {int(os.path.basename(p)[1:5]): p for p in glob.glob(f'{d}/f*.exr')}; cuts = [0] + mv.get('cuts', []) + [n]; pl = [rd3(p) for p in sorted(glob.glob(f'{d}/plate_*.exr'))]; ks = sorted(fr); dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); cache = {}
         def g8(x): return cv2.cvtColor((np.clip(grade(x), 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
+        lo = [cv2.resize(p, (648, 1152), interpolation=cv2.INTER_AREA) for p in pl]
+        def get(k):
+            if not pl: return rd3(fr[k])
+            m = rd(fr[k]); q = lo[sum(k >= c for c in cuts[1:-1])]; a = cv2.GaussianBlur(cv2.erode(np.clip(m[..., 3], 0, 1), np.ones((9, 9)), borderType=cv2.BORDER_REPLICATE), (0, 0), 2.5)[..., None]; return q * (1 - a) + m[..., :3] * a
         def full(f):
-            if f in fr: return rd3(fr[f])
-            seg = max(c for c in cuts if c <= f); a = max(k for k in ks if k <= f); b = min([k for k in ks if k > f]); A, B = rd3(fr[a]), rd3(fr[b]); q = (f - a) / (b - a)
+            if f in fr: return get(f)
+            seg = max(c for c in cuts if c <= f); a = max(k for k in ks if k <= f); b = min([k for k in ks if k > f]); A, B = get(a), get(b); q = (f - a) / (b - a)
             if cache.get('k') != (a, b): ga, gb = g8(A), g8(B); cache.update(k=(a, b), ab=dis.calc(ga, gb, None), ba=dis.calc(gb, ga, None))
             h, w = A.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); r = lambda M, F, s: cv2.remap(M, xx - F[..., 0] * s, yy - F[..., 1] * s, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); return r(A, cache['ab'], q) * (1 - q) + r(B, cache['ba'], 1 - q) * q
     os.makedirs(f'{RD}/cut', exist_ok=True); out = f'{RD}/cut/s{sid:02d}.mkv'; sel = [int(q) for q in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
@@ -96,7 +100,8 @@ def shot(sid):
             if mv.get('flutter'): am = np.clip((XX / W - .55) / .4, 0, 1) * np.clip((YY / H - .45) / .3, 0, 1); px = px + am * 4.5 * np.sin(YY / 95 - t * 9) * (.6 + .4 * math.sin(t * 2.3)); py = py + am * 2.5 * np.sin(YY / 70 + XX / 120 - t * 11)
             x = warp(base, z, hx + mv.get('pan', (0, 0))[0] * k, hy + mv.get('pan', (0, 0))[1] * k, ro, px.astype(np.float32), py.astype(np.float32))
         elif pl:
-            x = pl[sum(f >= c for c in cuts[1:-1])]; fg = cv2.resize(rd(fr[f]), (W, H), interpolation=cv2.INTER_CUBIC); al = np.clip(fg[..., 3:], 0, 1); x = x * (1 - al) + np.maximum(fg[..., :3], 0)
+            j = sum(f >= c for c in cuts[1:-1]); c_ = full(f); lg = lambda v: np.log2(np.maximum(v, 0) + .03); df = np.abs(cv2.GaussianBlur(lg(c_) - lg(lo[j]), (0, 0), 1.2)).max(2); w_ = cv2.GaussianBlur(cv2.dilate(np.clip((df - .07) / .10, 0, 1), np.ones((5, 5))), (0, 0), 1.6)
+            w_ = np.clip(cv2.resize(w_, (W, H), interpolation=cv2.INTER_LINEAR), 0, 1)[..., None]; up = cv2.resize(c_, (W, H), interpolation=cv2.INTER_CUBIC); up = up + .5 * (up - cv2.GaussianBlur(up, (0, 0), 1.3)); x = pl[j] * (1 - w_) + np.maximum(up, 0) * w_
         else: x = full(f)
         if mv.get('dust'): x = dust(x if x.shape[0] == H else cv2.resize(x, (W, H), interpolation=cv2.INTER_CUBIC), t, mv['dust'] * (1 if not mv.get('shake') else .5 + sm((t - .5) / 2)), mv.get('hor', .5), v=mv.get('wind', 1.), hz=mv.get('haze', 0.) * (1 if not mv.get('shake') else sm((t - .5) / 2.5)), mask=NEAR if still else None)
         if not still: x = warp(x, z, hx, hy, ro)
