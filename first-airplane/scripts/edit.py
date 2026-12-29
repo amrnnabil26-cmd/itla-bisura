@@ -6,8 +6,8 @@ from film import S, R
 RD = os.environ['OUT']; W, H = 1080, 1920; cv2.setNumThreads(1); EV = .6
 def rd3(p): return rd(p)[..., :3]
 def rd(p):
-    import OpenEXR; c = OpenEXR.File(p).channels(); k = 'RGBA' if 'RGBA' in c else 'RGB' if 'RGB' in c else None
-    x = c[k].pixels if k else np.stack([c[q].pixels for q in 'RGBA' if q in c], -1)
+    import OpenEXR; c = OpenEXR.File(p).parts[0].channels; k = [q for q in c if q.endswith(('RGBA', 'RGB', 'Combined'))]
+    x = c[k[0]].pixels if k else np.stack([c[q].pixels for q in 'RGBA' if q in c], -1)
     return np.nan_to_num(np.array(x, np.float32), posinf=60, neginf=0)
 # ---- grade: scene-linear -> ACEScct (contrast, saturation) -> ACES 1.3 SDR, baked once and used for every frame of the film
 def lut():
@@ -37,7 +37,7 @@ def dust(x, t, amt, y0, col=(.62, .60, .56), v=1., hz=0., mask=None):
     """low ribbons of sand and mist carried across frame: participating haze laid in linear light"""
     if not NZ:
         r = np.random.default_rng(9)
-        for sx, sy in ((90, 9), (40, 5), (260, 60)): n = r.normal(size=(H // 2, W * 2)).astype(np.float32); n = cv2.GaussianBlur(np.concatenate([n[:, -500:], n, n[:, :500]], 1), (0, 0), sigmaX=sx / 2, sigmaY=sy / 2)[:, 500:-500]; NZ.append(n / n.std())
+        for sx, sy in ((190, 5), (90, 3), (300, 60)): n = r.normal(size=(H // 2, W * 2)).astype(np.float32); n = cv2.GaussianBlur(np.concatenate([n[:, -500:], n, n[:, :500]], 1), (0, 0), sigmaX=sx / 2, sigmaY=sy / 2)[:, 500:-500]; NZ.append(n / n.std())
     out = 0
     for n, sp, g in ((NZ[0], 520, .5), (NZ[1], 900, .3), (NZ[2], 210, .6)): s = int(t * sp * v) % n.shape[1]; q = np.concatenate([n, n], 1)[:, s:s + W // 1][:, ::1]; out = out + g * cv2.resize(q[:, :W], (W, H), interpolation=cv2.INTER_LINEAR)
     d = (YY / H - y0); band = np.exp(-(np.maximum(d, 0) / .16)) * np.clip((d + .035) / .05, 0, 1) + .25 * np.clip(d / .3, 0, 1); a = np.clip(.10 + .16 * out, 0, .8) * band * amt + hz * np.clip(1 + .25 * out, 0, 2); a = np.clip(a, 0, .85) * (1 if mask is None else mask); a = a[..., None]; return x * (1 - a) + np.array(col, np.float32) * a
@@ -70,27 +70,53 @@ def cards(card):
     for q in card.split('. '): L += wrap(q if q.endswith('.') else q + '.', 30)
     if len(' '.join(L)) <= 26: L = [' '.join(L)]
     return L
+def vec(p):
+    """renderer's motion (pixels per frame, to previous / next) and depth"""
+    import OpenEXR; c = {k: v for q in OpenEXR.File(p, separate_channels=True).parts for k, v in q.channels.items()}; g = lambda e: np.nan_to_num(np.array(c['ViewLayer.' + e].pixels, np.float32)); return np.stack([g('Vector.' + q) for q in 'XYZW'], -1), g('Depth.Z')
+def splat(c, q, n):
+    """push both neighbours along true vectors, nearest surface wins, then blend"""
+    h, w = c['A'].shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); num = np.zeros((h * w, 3)); den = np.zeros(h * w); O = []
+    for I, (v, z), t, k in ((c['A'], c['va'], q * n, 1), (c['B'], c['vb'], (1 - q) * n, 0)):
+        u = v[..., 2:4] if k else v[..., 0:2]; s_ = -1 if k else 1; x = xx + s_ * u[..., 0] * t; y = yy - s_ * u[..., 1] * t; wz = np.exp(np.clip(40 / np.clip(z, .3, 200), 0, 30) * 1.) ; x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = x - x0, y - y0; nu = np.zeros((h * w, 3)); de = np.zeros(h * w); cov = np.zeros(h * w)
+        for dx in (0, 1):
+            for dy in (0, 1):
+                X, Y = x0 + dx, y0 + dy; ok = (X >= 0) & (X < w) & (Y >= 0) & (Y < h); b_ = (fx if dx else 1 - fx) * (fy if dy else 1 - fy); i = (Y * w + X)[ok]; ww = (b_ * wz)[ok]; de += np.bincount(i, ww, h * w); cov += np.bincount(i, b_[ok], h * w)
+                for j in range(3): nu[:, j] += np.bincount(i, ww * I[..., j][ok], h * w)
+        O.append((nu / np.maximum(de, 1e-9)[:, None], np.clip(cov, 0, 1) * ((1 - q) if k else q)))
+    W_ = O[0][1] + O[1][1]; o = (O[0][0] * O[0][1][:, None] + O[1][0] * O[1][1][:, None]) / np.maximum(W_, 1e-6)[:, None]; bad = W_ < .02; f_ = (c['A'] * (1 - q) + c['B'] * q).reshape(-1, 3); o[bad] = f_[bad]; return o.reshape(h, w, 3).astype(np.float32)
+def rigid(c, q):
+    """in-between for the flight shots: still / machine moving as one body / free flow, whichever the two neighbours agree on"""
+    A, B = c['A'], c['B']; h, w = A.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); lg = lambda v: np.log2(np.maximum(v, 0) + .03).astype(np.float32)
+    if 'H' not in c:
+        la, lb = lg(A).mean(2), lg(B).mean(2); hp = lambda v: np.clip((v - cv2.GaussianBlur(v, (0, 0), 14)) * 60 + 128, 0, 255).astype(np.uint8); ga, gb = hp(la), hp(lb); dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); c['f'], c['r'] = dis.calc(ga, gb, None), dis.calc(gb, ga, None)
+        ch = (np.abs(la - lb) > .10).astype(np.uint8); pt = cv2.goodFeaturesToTrack(ga, 1400, .01, 4, mask=cv2.dilate(ch, np.ones((9, 9)))); H_ = np.eye(3)
+        if pt is not None and len(pt) > 30:
+            p2, st, _ = cv2.calcOpticalFlowPyrLK(ga, gb, pt, None, winSize=(25, 25), maxLevel=3); st = st.ravel() > 0; mv_ = np.linalg.norm((p2 - pt)[:, 0], axis=1) > .35; k = st & mv_
+            if k.sum() > 20: M, inl = cv2.findHomography(pt[k], p2[k], cv2.RANSAC, 1.0); H_ = M if M is not None and inl.sum() > 15 else H_
+        c['H'] = H_
+    r = lambda I, mx, my: cv2.remap(I, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); H_ = c['H']; hx = lambda M: ((M[0, 0] * xx + M[0, 1] * yy + M[0, 2]) / (M[2, 0] * xx + M[2, 1] * yy + M[2, 2]), (M[1, 0] * xx + M[1, 1] * yy + M[1, 2]) / (M[2, 0] * xx + M[2, 1] * yy + M[2, 2])); f1, f2 = hx(H_), hx(np.linalg.inv(H_)); C = [(A, B)]
+    C.append((r(A, xx + (f2[0] - xx) * q, yy + (f2[1] - yy) * q), r(B, xx + (f1[0] - xx) * (1 - q), yy + (f1[1] - yy) * (1 - q)))); C.append((r(A, xx - c['f'][..., 0] * q, yy - c['f'][..., 1] * q), r(B, xx - c['r'][..., 0] * (1 - q), yy - c['r'][..., 1] * (1 - q))))
+    E = np.stack([cv2.GaussianBlur((np.abs(lg(a) - lg(b)) ** 1).max(2), (0, 0), 2.2) + p_ for (a, b), p_ in zip(C, (0, .004, .012))], -1); w_ = np.exp(-E / .018 + (E.min(-1) / .018)[..., None]); w_ /= w_.sum(-1, keepdims=True); return sum((a * (1 - q) + b * q) * w_[..., i:i + 1] for i, (a, b) in enumerate(C)).astype(np.float32)
 def shot(sid):
     i, a0, dur, card, nar, cap = [s for s in S if s[0] == sid][0]; n = dur * 30; d = f'{RD}/s{sid:02d}'; mv = MOVES.get(sid, {}); still = os.path.exists(f'{d}/still_0.exr'); C = [c for c in json.load(open(f'{R}/audio/cues.json')) if c[3] == sid]
     tc = text(cards(card), 46, y_top=int(H * .135), x=78, font=F2, gap=1.24); ts = [text(wrap(c[2], 24), 62, y_bottom=int(H * .812)) for c in C]; assert all(t[2][-1][1] <= H * .82 for t in ts) and tc[2][0][0] >= H * .12
     if still:
         I = [rd3(p) for p in sorted(glob.glob(f'{d}/still_*.exr'))]; Z = rd(f'{d}/depth.exr')[..., 0]; Z = cv2.resize(Z, (W, H), interpolation=cv2.INTER_LINEAR); meta = json.load(open(f'{d}/meta.json')); D = 1 / np.clip(Z, .05, 60); NEAR = (1 - np.exp(-(np.clip(Z, 0, 200) / 9) ** 2)).astype(np.float32); D = cv2.GaussianBlur(cv2.dilate(D, np.ones((15, 15))), (0, 0), 30); D = D - np.percentile(D, mv.get('pivot', 60)); D = np.clip(D / max(1e-6, np.percentile(np.abs(D), 96)), -1.15, 1.15) * .72
     else:
-        fr = {int(os.path.basename(p)[1:5]): p for p in glob.glob(f'{d}/f*.exr')}; cuts = [0] + mv.get('cuts', []) + [n]; pl = [rd3(p) for p in sorted(glob.glob(f'{d}/plate_*.exr'))]; ks = sorted(fr); dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); cache = {}
-        def g8(x): return cv2.cvtColor((np.clip(grade(x), 0, 1) * 255).astype(np.uint8), cv2.COLOR_RGB2GRAY)
+        fr = {int(os.path.basename(p)[1:5]): p for p in glob.glob(f'{d}/f*.exr')}; cuts = [0] + mv.get('cuts', []) + [n]; pl = [rd3(p) for p in sorted(glob.glob(f'{d}/plate_*.exr'))]; ks = sorted(fr); cache = {}
         lo = [cv2.resize(p, (648, 1152), interpolation=cv2.INTER_AREA) for p in pl]
         def get(k):
             if not pl: return rd3(fr[k])
             m = rd(fr[k]); q = lo[sum(k >= c for c in cuts[1:-1])]; a = cv2.GaussianBlur(cv2.erode(np.clip(m[..., 3], 0, 1), np.ones((9, 9)), borderType=cv2.BORDER_REPLICATE), (0, 0), 2.5)[..., None]; return q * (1 - a) + m[..., :3] * a
         def full(f):
             if f in fr: return get(f)
-            seg = max(c for c in cuts if c <= f); a = max(k for k in ks if k <= f); b = min([k for k in ks if k > f]); A, B = get(a), get(b); q = (f - a) / (b - a)
-            if cache.get('k') != (a, b): ga, gb = g8(A), g8(B); cache.update(k=(a, b), ab=dis.calc(ga, gb, None), ba=dis.calc(gb, ga, None))
-            h, w = A.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); r = lambda M, F, s: cv2.remap(M, xx - F[..., 0] * s, yy - F[..., 1] * s, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); return r(A, cache['ab'], q) * (1 - q) + r(B, cache['ba'], 1 - q) * q
+            a = max(k for k in ks if k <= f); b = min(k for k in ks if k > f); q = (f - a) / (b - a)
+            if cache.get('k') != (a, b): cache.clear(); cache.update(k=(a, b), A=get(a), B=get(b)); (None if pl else cache.update(va=vec(fr[a]), vb=vec(fr[b])))
+            return rigid(cache, q) if pl else splat(cache, q, b - a)
     os.makedirs(f'{RD}/cut', exist_ok=True); out = f'{RD}/cut/s{sid:02d}.mkv'; sel = [int(q) for q in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
     p = None if sel else subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-qp', '6', '-g', '30', '-threads', '1', out + '.tmp.mkv'], stdin=subprocess.PIPE)
     for f in sel or range(n):
-        t = f / 30; u = f / (n - 1); e = .5 * u + .5 * sm(u); z = (1.05 if still else 1.012 if mv.get('drift') else 1.) * (1 + mv.get('push', 0) * e); hx, hy = wob(t, 1, 4) * mv.get('drift', 0), wob(t, 5, 4) * mv.get('drift', 0); ro = wob(t, 3, .0016) * mv.get('drift', 0)
+        t = f / 30; u = f / (n - 1); e = .5 * u + .5 * sm(u); z = (1.05 if still else 1.012 if mv.get('drift') else 1.) * (1 + mv.get('push', 0) * e); z *= mv.get('zoom', 1); hx, hy = wob(t, 1, 4) * mv.get('drift', 0) + mv.get('off', (0, 0))[0], wob(t, 5, 4) * mv.get('drift', 0) + mv.get('off', (0, 0))[1]; ro = wob(t, 3, .0016) * mv.get('drift', 0)
         if mv.get('shake'): g = .5 + 1. * sm((t - .7) / 1.5); z *= 1.045; hx += g * (wob(t * 2.6, 2, 9) + wob(t * 6, 4, 3)); hy += g * (wob(t * 2.9, 7, 9) + wob(t * 6.7, 1, 3)); ro += .012 * sm(t / 3) + wob(t * 2.2, 6, .004) * g
         if still:
             k = 2 * e - 1; mx, my = mv.get('move', (0, 0)); base = I[0]
@@ -101,7 +127,7 @@ def shot(sid):
             x = warp(base, z, hx + mv.get('pan', (0, 0))[0] * k, hy + mv.get('pan', (0, 0))[1] * k, ro, px.astype(np.float32), py.astype(np.float32))
         elif pl:
             j = sum(f >= c for c in cuts[1:-1]); c_ = full(f); lg = lambda v: np.log2(np.maximum(v, 0) + .03); df = np.abs(cv2.GaussianBlur(lg(c_) - lg(lo[j]), (0, 0), 1.2)).max(2); w_ = cv2.GaussianBlur(cv2.dilate(np.clip((df - .07) / .10, 0, 1), np.ones((5, 5))), (0, 0), 1.6)
-            w_ = np.clip(cv2.resize(w_, (W, H), interpolation=cv2.INTER_LINEAR), 0, 1)[..., None]; up = cv2.resize(c_, (W, H), interpolation=cv2.INTER_CUBIC); up = up + .5 * (up - cv2.GaussianBlur(up, (0, 0), 1.3)); x = pl[j] * (1 - w_) + np.maximum(up, 0) * w_
+            w_ = np.clip(cv2.resize(w_, (W, H), interpolation=cv2.INTER_LINEAR), 0, 1)[..., None]; up = cv2.resize(c_, (W, H), interpolation=cv2.INTER_CUBIC); up = up + .15 * (up - cv2.GaussianBlur(up, (0, 0), 1.3)); x = pl[j] * (1 - w_) + np.maximum(up, 0) * w_
         else: x = full(f)
         if mv.get('dust'): x = dust(x if x.shape[0] == H else cv2.resize(x, (W, H), interpolation=cv2.INTER_CUBIC), t, mv['dust'] * (1 if not mv.get('shake') else .5 + sm((t - .5) / 2)), mv.get('hor', .5), v=mv.get('wind', 1.), hz=mv.get('haze', 0.) * (1 if not mv.get('shake') else sm((t - .5) / 2.5)), mask=NEAR if still else None)
         if not still: x = warp(x, z, hx, hy, ro)
@@ -112,14 +138,15 @@ def shot(sid):
         if x.shape[0] and not still and not pl: b = cv2.GaussianBlur(y, (0, 0), 1.4); y = y + .35 * (y - b)
         y = grain(y, a0 * 30 + f); T = a0 + t; ca = sm((t - .05) / .25) * (1 if dur <= 5 else 1 - sm((t - min(dur - .4, 4.6)) / .4))
         if sid == 1: ca = 1.
+        if sid == 16: ca = sm((T - C[-1][0]) / .15)       # card lands as the line is spoken, so the caption need not repeat it
         if ca > 0: put(y, tc, ca)
         for c, tt in zip(C, ts):
-            if c[0] <= T < c[1] and sid != 1: put(y, tt, 1.)
+            if c[0] <= T < c[1] and sid != 1 and not (sid == 16 and c is C[-1]): put(y, tt, 1.)
         o = (np.clip(y, 0, 1) * 255 + .5).astype(np.uint8)
         if sel: Image.fromarray(o).save(f'{RD}/cut/s{sid:02d}_{f:03d}.png')
         else: p.stdin.write(o.tobytes())
     if p: p.stdin.close(); assert p.wait() == 0; os.replace(out + '.tmp.mkv', out)
-MOVES = {1: dict(push=.04, dust=.55, hor=.545), 2: dict(drift=1.4, move=(7, 0), push=.01, dust=.45, hor=.40, haze=.03, wind=.6), 3: dict(move=(13, 0), motes=1), 4: dict(move=(5, 0), push=.02, motes=1, rack=[(0, 0), (3.4, 0), (6.6, 2), (10, 2)]), 5: dict(move=(8, 0), pan=(14, 0), motes=1), 6: dict(pan=(0, 34), motes=1), 7: dict(flutter=1), 8: dict(push=.055), 9: dict(pan=(21, 0), push=.03), 10: {}, 11: dict(cuts=[112, 238]), 12: dict(dust=.5, hor=.5), 13: dict(push=.07, drift=1., dust=.35, hor=.60), 14: dict(push=.03, dust=.8, hor=.545), 15: dict(cuts=[60, 120], dust=.6, hor=.57), 16: dict(shake=1, dust=2.2, hor=.52, haze=.13, wind=1.7), 17: dict(move=(6, 0), rack=[(0, 0), (.8, 0), (2.4, 2), (5, 2)]), 18: dict(push=.09)}
+MOVES = {1: dict(push=.04, dust=.55, hor=.545), 2: dict(drift=1.4, move=(7, 0), push=.01, dust=.45, hor=.40, haze=.03, wind=.6), 3: dict(move=(13, 0), motes=1), 4: dict(move=(5, 0), push=.02, motes=1, rack=[(0, 0), (3.4, 0), (6.6, 2), (10, 2)]), 5: dict(move=(8, 0), pan=(14, 0), motes=1), 6: dict(pan=(0, 34), motes=1), 7: dict(flutter=1), 8: dict(push=.055), 9: dict(pan=(21, 0), push=.03), 10: {}, 11: dict(cuts=[112, 238]), 12: dict(dust=.5, hor=.5), 13: dict(zoom=1.05, off=(-30, 44), push=.05, drift=1., dust=.35, hor=.60), 14: dict(push=.03, dust=.8, hor=.545), 15: dict(cuts=[60, 120], dust=.6, hor=.57), 16: dict(shake=1, dust=.8, hor=.52, haze=.05, wind=1.9), 17: dict(move=(6, 0), rack=[(0, 0), (.8, 0), (2.4, 2), (5, 2)]), 18: dict(push=.09)}
 if __name__ == '__main__':
     if sys.argv[1] == 'join':
         open(f'{RD}/cut/l.txt', 'w').write(''.join(f"file '{RD}/cut/s{s[0]:02d}.mkv'\n" for s in S)); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{RD}/cut/l.txt', '-i', f'{R}/audio/mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'medium', '-b:v', '17M', '-maxrate', '20M', '-bufsize', '24M', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', '143', '-movflags', '+faststart', f'{R}/first-airplane.mp4'], check=True)

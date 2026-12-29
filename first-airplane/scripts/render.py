@@ -29,7 +29,9 @@ else:
         for o in mv: o.hide_render = True; o.animation_data_clear() if o.animation_data and o.name.startswith('Orv2') else None
         for i, q in enumerate([0] + cuts): setf(q); shoot(f"{A['out']}/plate_{i}.exr")
     else:
-        r.use_motion_blur = True; a, b = int(A.get('from', 0)), int(A.get('to', n)); a, b = max(0, a), min(n, b)
+        r.use_motion_blur = bool(D.get('movers')); a, b = int(A.get('from', 0)), int(A.get('to', n)); a, b = max(0, a), min(n, b)
+        if not D.get('movers'):                 # exact vectors and depth for the in-between frames
+            vl = s.view_layers[0]; vl.use_pass_vector = vl.use_pass_z = True; r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'ZIP'
         if D.get('movers'):
             r.use_border = True; r.use_crop_to_border = False; r.image_settings.color_mode = 'RGBA'
         st = int(A.get('step', D['step'])); L = list(range(a, b, st))
