@@ -11,7 +11,7 @@ for c in (0, 1): n = rng.normal(size=N); W[:, c] = f(n, 'band', [90, 420]) * (.3
 RM = np.stack([f(rng.normal(size=N), 'band', [60, 240]) for _ in (0, 1)], 1); out = {1: 1., 2: .8, 8: .5, 9: .4, 10: .5, 11: .5, 12: .8, 13: .9, 14: 1., 15: 1., 16: 1.9}
 def env(a, d, r=.05): x = np.zeros(N); i, j = int(a * SR), int((a + d) * SR); x[i:j] = 1; q = int(r * SR); return np.convolve(x, np.ones(q) / q, 'same')
 for i, a, d, *_ in S:
-    m = env(a, d)[:, None]; L += W * m * .050 * out[i] if i in out else RM * m * (.030 if i != 18 else .045)
+    m = env(a, d)[:, None]; L += W * m * .150 * out[i] if i in out else RM * m * (.075 if i != 18 else .10)
 ph = np.cumsum(1025 / 60 * 2 * (1 + .012 * (slow(.4) - .5))) / SR; fire = np.exp(-((ph % 1) * 9)) * (1 + .5 * (np.floor(ph) % 4 == 0)) ; nz = rng.normal(size=N); eng = f(fire * (1 + .5 * nz), 'band', [55, 900]) + .25 * f(nz, 'band', [250, 900]) * (.5 + .5 * np.sin(2 * np.pi * 350 / 60 * 2 * t)) ; chain = f(nz * (np.sin(2 * np.pi * 137 * t) > .8), 'band', [1800, 4200]) * .10; eng = eng + chain; eng /= np.abs(eng).max()
 def add(x, a, d, g, pan=(0, 0)): s = env(a, d, .06) * np.interp(t, [a, a + d], g); p = np.interp(t, [a, a + d], pan); L[:, 0] += x * s * np.sqrt((1 - p) / 2); L[:, 1] += x * s * np.sqrt((1 + p) / 2)
 add(eng, 0, 3, (.14, .30), (.1, .3)); add(eng, 114, 8, (.26, .06), (-.1, .1)); add(eng, 122, 2, (.09, .10), (-.4, .2)); add(eng, 124, 1.2, (.2, .12)); add(eng, 126, 2, (.10, .30))
