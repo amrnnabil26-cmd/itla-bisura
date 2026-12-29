@@ -86,7 +86,7 @@ def shot(sid):
     os.makedirs(f'{RD}/cut', exist_ok=True); out = f'{RD}/cut/s{sid:02d}.mkv'; sel = [int(q) for q in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
     p = None if sel else subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-qp', '6', '-g', '30', '-threads', '1', out + '.tmp.mkv'], stdin=subprocess.PIPE)
     for f in sel or range(n):
-        t = f / 30; u = f / (n - 1); e = .5 * u + .5 * sm(u); z = 1 + mv.get('push', 0) * e; hx, hy = wob(t, 1, 4) * mv.get('drift', 0), wob(t, 5, 4) * mv.get('drift', 0); ro = wob(t, 3, .0016) * mv.get('drift', 0)
+        t = f / 30; u = f / (n - 1); e = .5 * u + .5 * sm(u); z = (1.05 if still else 1.012 if mv.get('drift') else 1.) * (1 + mv.get('push', 0) * e); hx, hy = wob(t, 1, 4) * mv.get('drift', 0), wob(t, 5, 4) * mv.get('drift', 0); ro = wob(t, 3, .0016) * mv.get('drift', 0)
         if mv.get('shake'): g = .5 + 1. * sm((t - .7) / 1.5); z *= 1.045; hx += g * (wob(t * 2.6, 2, 9) + wob(t * 6, 4, 3)); hy += g * (wob(t * 2.9, 7, 9) + wob(t * 6.7, 1, 3)); ro += .012 * sm(t / 3) + wob(t * 2.2, 6, .004) * g
         if still:
             k = 2 * e - 1; mx, my = mv.get('move', (0, 0)); base = I[0]
