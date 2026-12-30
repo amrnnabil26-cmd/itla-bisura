@@ -71,9 +71,19 @@ def cards(card):
     for q in card.split('. '): L += wrap(q if q.endswith('.') else q + '.', 30)
     if len(' '.join(L)) <= 26: L = [' '.join(L)]
     return L
+def halo(v, z):
+    """soft edges belong to the nearer surface: give the pixels around it its depth and motion, so blur travels with the thing that is blurred"""
+    r = int(os.environ.get('HALO', 0));
+    if not r: return v, z
+    h, w = z.shape; Z, U = z.copy(), v.copy(); a, b = np.pad(z, r, mode='edge'), np.pad(v, ((r, r), (r, r), (0, 0)), mode='edge')
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy > r * r + 1: continue
+            q = a[r + dy:r + dy + h, r + dx:r + dx + w]; m = q < Z * .97; Z[m] = q[m]; U[m] = b[r + dy:r + dy + h, r + dx:r + dx + w][m]
+    return U, Z
 def vec(p):
     """renderer's motion (pixels per frame, to previous / next) and depth"""
-    import OpenEXR; c = {k: v for q in OpenEXR.File(p, separate_channels=True).parts for k, v in q.channels.items()}; g = lambda e: np.nan_to_num(np.array(c['ViewLayer.' + e].pixels, np.float32)); return np.stack([g('Vector.' + q) for q in 'XYZW'], -1), g('Depth.Z')
+    import OpenEXR; c = {k: v for q in OpenEXR.File(p, separate_channels=True).parts for k, v in q.channels.items()}; g = lambda e: np.nan_to_num(np.array(c['ViewLayer.' + e].pixels, np.float32)); return halo(np.stack([g('Vector.' + q) for q in 'XYZW'], -1), g('Depth.Z'))
 def reproject(x, y, z, w, h, C, D):
     """pixel (x, y) at depth z seen by camera C -> position and depth in camera D; pixel centres, y down"""
     M, Q, N, R = (np.array(k) for k in (C['M'], C['P'], np.linalg.inv(D['M']), D['P'])); T = (N @ M).astype(np.float32); a = ((x + .5) / w * 2 - 1 + Q[0, 2]) / Q[0, 0] * z; b = (1 - (y + .5) / h * 2 + Q[1, 2]) / Q[1, 1] * z
@@ -119,6 +129,7 @@ def rigid(c, q):
     C.append((r(A, xx + (f2[0] - xx) * q, yy + (f2[1] - yy) * q), r(B, xx + (f1[0] - xx) * (1 - q), yy + (f1[1] - yy) * (1 - q)))); C.append((r(A, xx - c['f'][..., 0] * q, yy - c['f'][..., 1] * q), r(B, xx - c['r'][..., 0] * (1 - q), yy - c['r'][..., 1] * (1 - q))))
     E = np.stack([cv2.GaussianBlur((np.abs(lg(a) - lg(b)) ** 1).max(2), (0, 0), 2.2) + p_ for (a, b), p_ in zip(C, (0, .004, .012))], -1); w_ = np.exp(-E / .018 + (E.min(-1) / .018)[..., None]); w_ /= w_.sum(-1, keepdims=True); return sum((a * (1 - q) + b * q) * w_[..., i:i + 1] for i, (a, b) in enumerate(C)).astype(np.float32)
 def shot(sid):
+    if sid == 10: os.environ.setdefault('HALO', '1')      # the one moving shot with shallow focus
     i, a0, dur, card, nar, cap = [s for s in S if s[0] == sid][0]; n = dur * 30; d = f'{RD}/s{sid:02d}'; mv = MOVES.get(sid, {}); still = os.path.exists(f'{d}/still_0.exr'); C = [c for c in json.load(open(f'{R}/audio/cues.json')) if c[3] == sid]
     tc = text(cards(card), 46, y_top=int(H * .135), x=78, font=F2, gap=1.24); ts = [text(wrap(c[2], 24), 62, y_bottom=int(H * .812)) for c in C]; assert all(t[2][-1][1] <= H * .82 for t in ts) and tc[2][0][0] >= H * .12
     if still:
@@ -150,7 +161,9 @@ def shot(sid):
         elif pl:
             j = sum(f >= c for c in cuts[1:-1]); c_ = full(f); lg = lambda v: np.log2(np.maximum(v, 0) + .03); df = np.abs(cv2.GaussianBlur(lg(c_) - lg(lo[j]), (0, 0), 1.2)).max(2); w_ = cv2.GaussianBlur(cv2.dilate(np.clip((df - .07) / .10, 0, 1), np.ones((5, 5))), (0, 0), 1.6)
             w_ = np.clip(cv2.resize(w_, (W, H), interpolation=cv2.INTER_LINEAR), 0, 1)[..., None]; up = cv2.resize(c_, (W, H), interpolation=cv2.INTER_CUBIC); up = up + .15 * (up - cv2.GaussianBlur(up, (0, 0), 1.3)); x = pl[j] * (1 - w_) + np.maximum(up, 0) * w_
-        else: x = full(f)
+        else:
+            x = full(f)                       # rendered frames to full size first, so they sit on the same pixel grid as the in-betweens
+            if x.shape[0] != H: x = cv2.resize(x, (W, H), interpolation=cv2.INTER_CUBIC)
         if mv.get('dust'): x = dust(x if x.shape[0] == H else cv2.resize(x, (W, H), interpolation=cv2.INTER_CUBIC), t, mv['dust'] * (1 if not mv.get('shake') else .5 + sm((t - .5) / 2)), mv.get('hor', .5), v=mv.get('wind', 1.), hz=mv.get('haze', 0.) * (1 if not mv.get('shake') else sm((t - .5) / 2.5)), mask=NEAR if still else None)
         if not still: x = warp(x, z, hx, hy, ro)
         x = np.maximum(x, 0).astype(np.float32)
