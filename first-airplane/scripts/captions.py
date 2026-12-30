@@ -15,7 +15,9 @@ if os.environ.get('ASR'):
         P = T[str(i)]['phrases']; f = 0
         for j in range(len(ph)):
             k0 = [k for k, (_, q) in enumerate(sw) if q == j][0]
-            if j and k0 in hit: t = max(0, hw[hit[k0]][1] - .06); D[f'{i}.{j}'] = round(t - P[j][0], 2); P[j][0] = round(t, 3); P[j - 1][1] = round(t, 3)
+            h_ = hit.get(k0, hit[k0 - 1] + 1 if k0 - 1 in hit and hit[k0 - 1] + 1 < len(hw) else None)      # misheard first word: take whatever was heard right after the phrase before
+            if j and h_ is None: print('  no time for', i, ph[j])
+            if j and h_ is not None: t = max(0, hw[h_][1] - .06); D[f'{i}.{j}'] = round(t - P[j][0], 2); P[j][0] = round(t, 3); P[j - 1][1] = round(t, 3)
         T[str(i)]['phrases'] = P
     print(f'recogniser: {tot - err}/{tot} words matched; phrase starts moved by up to {max(map(abs, D.values())):.2f}s, median {np.median(list(map(abs, D.values()))):.2f}s'); json.dump(T, open(f'{R}/audio/timing.json', 'w'), indent=1)
 C = []
