@@ -132,7 +132,8 @@ def shot(sid):
         def full(f):
             if f in fr: return get(f)
             a = max(k for k in ks if k <= f); b = min(k for k in ks if k > f); q = (f - a) / (b - a)
-            if cache.get('k') != (a, b): cache.clear(); cache.update(k=(a, b), A=get(a), B=get(b)); (None if pl else cache.update(va=vec(fr[a]), vb=vec(fr[b]), ca=cams[str(a)], cb=cams[str(b)])); cache.update(ct=cams and cams[str(f)])
+            if cache.get('k') != (a, b): cache.clear(); cache.update(k=(a, b), A=get(a), B=get(b)); (None if pl else cache.update(va=vec(fr[a]), vb=vec(fr[b]), ca=cams[str(a)], cb=cams[str(b)]))
+            cache['ct'] = cams and cams[str(f)]      # every in-between has its own camera
             return rigid(cache, q) if pl else splat(cache, q, b - a)
     os.makedirs(f'{RD}/cut', exist_ok=True); out = f'{RD}/cut/s{sid:02d}.mkv'; sel = [int(q) for q in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
     p = None if sel else subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-qp', '6', '-g', '30', '-threads', '1', out + '.tmp.mkv'], stdin=subprocess.PIPE)
