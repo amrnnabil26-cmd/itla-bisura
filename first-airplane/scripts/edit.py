@@ -73,17 +73,37 @@ def cards(card):
 def vec(p):
     """renderer's motion (pixels per frame, to previous / next) and depth"""
     import OpenEXR; c = {k: v for q in OpenEXR.File(p, separate_channels=True).parts for k, v in q.channels.items()}; g = lambda e: np.nan_to_num(np.array(c['ViewLayer.' + e].pixels, np.float32)); return np.stack([g('Vector.' + q) for q in 'XYZW'], -1), g('Depth.Z')
+def reproject(x, y, z, w, h, C, D):
+    """pixel (x, y) at depth z seen by camera C -> position and depth in camera D; pixel centres, y down"""
+    M, Q, N, R = (np.array(k) for k in (C['M'], C['P'], np.linalg.inv(D['M']), D['P'])); T = (N @ M).astype(np.float32); a = ((x + .5) / w * 2 - 1 + Q[0, 2]) / Q[0, 0] * z; b = (1 - (y + .5) / h * 2 + Q[1, 2]) / Q[1, 1] * z
+    p = [T[i, 0] * a + T[i, 1] * b - T[i, 2] * z + T[i, 3] for i in range(3)]; d = np.maximum(-p[2], 1e-3); return ((((R[0, 0] * p[0] + R[0, 2] * p[2]) / d + 1) / 2 * w - .5).astype(np.float32), ((1 - (R[1, 1] * p[1] + R[1, 2] * p[2]) / d) / 2 * h - .5).astype(np.float32), d.astype(np.float32))
 def splat(c, q, n):
-    """push both neighbours along true vectors, nearest surface wins, then blend"""
-    h, w = c['A'].shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); num = np.zeros((h * w, 3)); den = np.zeros(h * w); O = []
-    for I, (v, z), t, k in ((c['A'], c['va'], q * n, 1), (c['B'], c['vb'], (1 - q) * n, 0)):
-        u = v[..., 2:4] if k else v[..., 0:2]; s_ = -1 if k else 1; x = xx + s_ * u[..., 0] * t; y = yy - s_ * u[..., 1] * t; wz = np.exp(np.clip(40 / np.clip(z, .3, 200), 0, 30) * 1.) ; x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int); fx, fy = x - x0, y - y0; nu = np.zeros((h * w, 3)); de = np.zeros(h * w); cov = np.zeros(h * w)
+    """in-between by view synthesis: push both neighbours' depth to the new camera, then look every output pixel up in both renders, keeping only samples whose depth agrees (near surface first, then what is behind it)"""
+    h, w = c['A'].shape[:2]; K = 2; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); hh, ww = h * K, w * K; big = np.float32(1e4); near, far = np.full(hh * ww, np.inf, np.float32), np.zeros(hh * ww, np.float32); un = np.zeros((hh * ww, 2), np.float32); src = []
+    for (v, z), cam, t, ch in ((c['va'], c['ca'], q * n, 2), (c['vb'], c['cb'], (q - 1) * n, 0)):
+        z = np.minimum(z, big); u = np.stack([-v[..., ch], v[..., ch + 1]], -1); x, y, d = reproject(xx, yy, z, w, h, cam, c['ct']); x = ((x + u[..., 0] * t + .5) * K - .5).ravel(); y = ((y + u[..., 1] * t + .5) * K - .5).ravel(); d = d.ravel(); o = np.argsort(-d); u = u.reshape(-1, 2)
+        x0, y0 = np.floor(x[o]).astype(np.int32), np.floor(y[o]).astype(np.int32); src.append((z, cam, t))
         for dx in (0, 1):
             for dy in (0, 1):
-                X, Y = x0 + dx, y0 + dy; ok = (X >= 0) & (X < w) & (Y >= 0) & (Y < h); b_ = (fx if dx else 1 - fx) * (fy if dy else 1 - fy); i = (Y * w + X)[ok]; ww = (b_ * wz)[ok]; de += np.bincount(i, ww, h * w); cov += np.bincount(i, b_[ok], h * w)
-                for j in range(3): nu[:, j] += np.bincount(i, ww * I[..., j][ok], h * w)
-        O.append((nu / np.maximum(de, 1e-9)[:, None], np.clip(cov, 0, 1) * ((1 - q) if k else q)))
-    W_ = O[0][1] + O[1][1]; o = (O[0][0] * O[0][1][:, None] + O[1][0] * O[1][1][:, None]) / np.maximum(W_, 1e-6)[:, None]; bad = W_ < .02; f_ = (c['A'] * (1 - q) + c['B'] * q).reshape(-1, 3); o[bad] = f_[bad]; return o.reshape(h, w, 3).astype(np.float32)
+                X, Y = x0 + dx, y0 + dy; ok = (X >= 0) & (X < ww) & (Y >= 0) & (Y < hh); i = Y[ok] * ww + X[ok]; s_ = o[ok]; B = np.full(hh * ww, np.inf, np.float32); B[i] = d[s_]; J = np.zeros(hh * ww, np.int32); J[i] = s_; m = B < near; near[m] = B[m]; un[m] = u[J[m]]; B = np.zeros(hh * ww, np.float32); B[i[::-1]] = d[s_[::-1]]; far = np.maximum(far, B)
+    near, far = near.reshape(hh, ww), far.reshape(hh, ww); un = un.reshape(hh, ww, 2); far = cv2.dilate(far, np.ones((5, 5)))
+    for _ in range(40):
+        if far.min() > 0: break
+        far = np.where(far > 0, far, cv2.dilate(far, np.ones((5, 5))))
+    far[far <= 0] = big; near = np.where(np.isfinite(near), near, far); Yt, Xt = np.mgrid[0:hh, 0:ww].astype(np.float32); Xt, Yt = (Xt + .5) / K - .5, (Yt + .5) / K - .5; num = np.zeros((hh, ww, 3), np.float32); den = np.zeros((hh, ww, 1), np.float32)
+    for D, u, pr in ((near, un, 1.), (far, None, .001)):
+        for I, (z, cam, t), g in ((c['A'], src[0], 1 - q), (c['B'], src[1], q)):
+            x, y, e = reproject(Xt, Yt, D, w, h, c['ct'], cam)
+            if u is not None: x = x - u[..., 0] * t; y = y - u[..., 1] * t
+            S = cv2.remap(I, x, y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); zs = cv2.remap(z, x, y, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE); lo = cv2.remap(cv2.erode(z, np.ones((3, 3))), x, y, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)
+            k = np.exp(-(np.abs(zs - e) / (.03 * e)) ** 2) * np.where(lo < .93 * e, .06, 1.) * ((x > -.6) & (x < w - .4) & (y > -.6) & (y < h - .4)); k = (pr * k * g)[..., None].astype(np.float32); num += np.maximum(S, 0) * k; den += k
+    # seen by neither neighbour: grow it in from what is visible around it
+    bad = den[..., 0] < 2e-5; o = num / np.maximum(den, 1e-9); o[bad] = 0; ok = (~bad).astype(np.float32); m = bad.copy()
+    for sg in (1.5, 4, 12, 40):
+        if not m.any(): break
+        wt = cv2.GaussianBlur(ok, (0, 0), sg); fl = cv2.GaussianBlur(o * ok[..., None], (0, 0), sg) / np.maximum(wt, 1e-6)[..., None]; g_ = m & (wt > .08); o[g_] = fl[g_]; m &= ~g_
+    nb = cv2.dilate((bad | (den[..., 0] < .02)).astype(np.uint8), np.ones((5, 5))) > 0; md = cv2.medianBlur(o.astype(np.float32), 5); sp = nb & (np.abs(np.log2(np.maximum(o, 0) + .03) - np.log2(np.maximum(md, 0) + .03)).max(2) > .35); o[sp] = md[sp]
+    return cv2.resize(o, (W, H), interpolation=cv2.INTER_AREA)
 def rigid(c, q):
     """in-between for the flight shots: still / machine moving as one body / free flow, whichever the two neighbours agree on"""
     A, B = c['A'], c['B']; h, w = A.shape[:2]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); lg = lambda v: np.log2(np.maximum(v, 0) + .03).astype(np.float32)
@@ -103,7 +123,7 @@ def shot(sid):
     if still:
         I = [rd3(p) for p in sorted(glob.glob(f'{d}/still_*.exr'))]; Z = rd(f'{d}/depth.exr')[..., 0]; Z = cv2.resize(Z, (W, H), interpolation=cv2.INTER_LINEAR); meta = json.load(open(f'{d}/meta.json')); D = 1 / np.clip(Z, .05, 60); NEAR = (1 - np.exp(-(np.clip(Z, 0, 200) / 9) ** 2)).astype(np.float32); D = cv2.GaussianBlur(cv2.dilate(D, np.ones((15, 15))), (0, 0), 30); D = D - np.percentile(D, mv.get('pivot', 60)); D = np.clip(D / max(1e-6, np.percentile(np.abs(D), 96)), -1.15, 1.15) * .72
     else:
-        fr = {int(os.path.basename(p)[1:5]): p for p in glob.glob(f'{d}/f*.exr')}; cuts = [0] + mv.get('cuts', []) + [n]; pl = [rd3(p) for p in sorted(glob.glob(f'{d}/plate_*.exr'))]; ks = sorted(fr); cache = {}
+        fr = {int(os.path.basename(p)[1:5]): p for p in glob.glob(f'{d}/f*.exr')}; cuts = [0] + mv.get('cuts', []) + [n]; pl = [rd3(p) for p in sorted(glob.glob(f'{d}/plate_*.exr'))]; ks = sorted(fr); cache = {}; cams = None if pl else json.load(open(f'{RD}/s{sid:02d}/cams.json'))
         lo = [cv2.resize(p, (648, 1152), interpolation=cv2.INTER_AREA) for p in pl]
         def get(k):
             if not pl: return rd3(fr[k])
@@ -111,7 +131,7 @@ def shot(sid):
         def full(f):
             if f in fr: return get(f)
             a = max(k for k in ks if k <= f); b = min(k for k in ks if k > f); q = (f - a) / (b - a)
-            if cache.get('k') != (a, b): cache.clear(); cache.update(k=(a, b), A=get(a), B=get(b)); (None if pl else cache.update(va=vec(fr[a]), vb=vec(fr[b])))
+            if cache.get('k') != (a, b): cache.clear(); cache.update(k=(a, b), A=get(a), B=get(b)); (None if pl else cache.update(va=vec(fr[a]), vb=vec(fr[b]), ca=cams[str(a)], cb=cams[str(b)])); cache.update(ct=cams and cams[str(f)])
             return rigid(cache, q) if pl else splat(cache, q, b - a)
     os.makedirs(f'{RD}/cut', exist_ok=True); out = f'{RD}/cut/s{sid:02d}.mkv'; sel = [int(q) for q in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
     p = None if sel else subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-qp', '6', '-g', '30', '-threads', '1', out + '.tmp.mkv'], stdin=subprocess.PIPE)

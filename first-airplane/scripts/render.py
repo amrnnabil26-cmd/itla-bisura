@@ -16,6 +16,11 @@ def shoot(p): r.filepath = p; t = time.time(); bpy.ops.render.render(write_still
 if mode == 'look':
     r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '8'; s.view_settings.view_transform = 'ACES 1.3'; s.view_settings.exposure = float(A.get('ev', .6))
     for f in [int(q) for q in A['f'].split(',')] if 'f' in A else [0]: setf(f); r.use_motion_blur = n > 1 and D.get('movers', False); shoot(f"{A['out']}/look_{sid:02d}_{f:03d}.png")
+elif mode == 'cams':                       # exact camera per frame, for the in-betweens
+    o = {}
+    for f in range(n):
+        setf(f); bpy.context.view_layer.update(); o[f] = dict(M=[list(q) for q in s.camera.matrix_world], P=[list(q) for q in s.camera.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=r.resolution_x, y=r.resolution_y)])
+    json.dump(o, open(f"{A['out']}/cams.json", 'w'))
 elif mode == 'still':
     for i, q in enumerate(F):
         if q: cam[0].data.dof.focus_distance = (V(q) - cam[0].location).length
