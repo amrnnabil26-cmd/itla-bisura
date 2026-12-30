@@ -3,7 +3,7 @@ import os; os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
 import sys, json, subprocess, math, numpy as np, cv2, glob
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from film import S, R
-TEXT = os.environ.get('TEXT') == '1'  # the film carries no text on screen; TEXT=1 burns cards and captions in
+TEXT = os.environ.get('TEXT', '1') == '1'  # cards and captions burned in; TEXT=0 leaves the picture clean
 RD = os.environ['OUT']; W, H = 1080, 1920; cv2.setNumThreads(1); EV = .6
 def rd3(p): return rd(p)[..., :3]
 def rd(p):
