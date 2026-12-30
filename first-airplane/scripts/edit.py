@@ -3,6 +3,7 @@ import os; os.environ['OPENCV_IO_ENABLE_OPENEXR'] = '1'
 import sys, json, subprocess, math, numpy as np, cv2, glob
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from film import S, R
+TEXT = os.environ.get('TEXT') == '1'  # the film carries no text on screen; TEXT=1 burns cards and captions in
 RD = os.environ['OUT']; W, H = 1080, 1920; cv2.setNumThreads(1); EV = .6
 def rd3(p): return rd(p)[..., :3]
 def rd(p):
@@ -159,9 +160,9 @@ def shot(sid):
         y = grain(y, a0 * 30 + f); T = a0 + t; ca = sm((t - .05) / .25) * (1 if dur <= 5 else 1 - sm((t - min(dur - .4, 4.6)) / .4))
         if sid == 1: ca = 1.
         if sid == 16: ca = sm((T - C[-1][0]) / .15)       # card lands as the line is spoken, so the caption need not repeat it
-        if ca > 0: put(y, tc, ca)
+        if TEXT and ca > 0: put(y, tc, ca)
         for c, tt in zip(C, ts):
-            if c[0] <= T < c[1] and sid != 1 and not (sid == 16 and c is C[-1]): put(y, tt, 1.)
+            if TEXT and c[0] <= T < c[1] and sid != 1 and not (sid == 16 and c is C[-1]): put(y, tt, 1.)
         o = (np.clip(y, 0, 1) * 255 + .5).astype(np.uint8)
         if sel: Image.fromarray(o).save(f'{RD}/cut/s{sid:02d}_{f:03d}.png')
         else: p.stdin.write(o.tobytes())
