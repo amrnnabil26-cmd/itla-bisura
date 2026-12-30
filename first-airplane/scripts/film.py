@@ -33,6 +33,10 @@ FACTS = {k: dict(imperial=i, metric=m) for k, i, m in [
  ('flight1', '10:35 a.m., 12 seconds, 120 ft, 10 ft up, 6.8 mph ground, 34 mph air', '37 m, 3 m up'), ('flight2', '175 ft, 12 seconds', '53 m'), ('flight3', '200 ft, 15 seconds, 12 to 14 ft up', '61 m'),
  ('flight4', '852 ft, 59 seconds', '260 m'), ('telegram_error', '57 seconds', None), ('attempt_dec_14', '105 ft, 3.5 seconds, December 14, 3 days earlier', None), ('flights', '4', None)]}
 FACTS['mars_swatch'] = dict(imperial='2021', metric=None, note='Not in the locked sheet (section 3); comes from the on-screen card given for shot 18')
+# which version of each shot is in the film, and why the earlier ones were dropped
+ACCEPTED = {i: dict(version=1, note='') for i in range(1, 19)}
+ACCEPTED.update({1: dict(version=2, note='v1 moving layer had beaded struts'), 10: dict(version=2, note='v1 in-betweens ignored the camera move'), 11: dict(version=2, note='v1 in-betweens ghosted'), 12: dict(version=2, note='v1 in-betweens ignored the camera move'),
+ 13: dict(version=3, note='v1 faces looked like dolls; v2 had a sliver of face at the right edge'), 14: dict(version=2, note='v1 moving layer had beaded struts'), 16: dict(version=2, note='v1 sand read as fog; roll now rendered on every frame')})
 if __name__ == '__main__':
     assert abs(sum(s[2] for s in S) - 143) < .5 and all(a[1] + a[2] == b[1] for a, b in zip(S, S[1:]))
     json.dump(FACTS, open(f'{R}/facts.json', 'w'), indent=1)
@@ -41,7 +45,7 @@ if __name__ == '__main__':
         t = open(SRC).read(); b = re.split(r'\*\*Shot (\d+)\. ', t)[1:]
         for i, x in zip(b[::2], b[1::2]):
             old[int(i)] = dict(image_prompt=re.search(r'Image prompt: "(.*)"', x)[1], camera=re.search(r'Camera: (.*?) Techniques', x)[1], techniques=[int(n) for n in re.search(r'Techniques: ([\d, ]+)', x)[1].split(',')])
-    json.dump([dict(id=f'shot_{i:02d}' if 0 else i, start=a, duration=d, image_prompt=old[i]['image_prompt'], camera=old[i]['camera'], techniques=old[i]['techniques'], card=c, narration=n.replace('|', ' ')) for i, a, d, c, n, _ in S], open(f'{R}/shots.json', 'w'), indent=1)
+    json.dump([dict(id=f'shot_{i:02d}' if 0 else i, start=a, duration=d, image_prompt=old[i]['image_prompt'], camera=old[i]['camera'], techniques=old[i]['techniques'], card=c, narration=n.replace('|', ' '), voice_file=f'voice/line_{i:02d}.m4a', accepted=ACCEPTED[i], seed=dict(cycles=0, grain='frame number')) for i, a, d, c, n, _ in S], open(f'{R}/shots.json', 'w'), indent=1)
     with open(f'{R}/script.md', 'w') as f:
         f.write('# The first airplane: narration\n\n| Shot | Time | Line |\n|---|---|---|\n')
         for i, a, d, c, n, _ in S: f.write(f'| {i} | {a // 60}:{a % 60:02d} | {n.replace("|", " ")} |\n')

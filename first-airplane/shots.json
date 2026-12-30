@@ -11,7 +11,16 @@
    12
   ],
   "card": "120 feet. 12 seconds.",
-  "narration": "One hundred and twenty feet. Twelve seconds."
+  "narration": "One hundred and twenty feet. Twelve seconds.",
+  "voice_file": "voice/line_01.m4a",
+  "accepted": {
+   "version": 2,
+   "note": "v1 moving layer had beaded struts"
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 2,
@@ -25,7 +34,16 @@
    12
   ],
   "card": "Kill Devil Hills, North Carolina. December 1903.",
-  "narration": "That was the whole first flight. Everything since is the same trick, done longer."
+  "narration": "That was the whole first flight. Everything since is the same trick, done longer.",
+  "voice_file": "voice/line_02.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 3,
@@ -40,7 +58,16 @@
    12
   ],
   "card": "No engine light enough existed. So they built one.",
-  "narration": "In nineteen oh three, two brothers who repaired bicycles in Dayton, Ohio, decided the engine would be the easy part. There was no engine."
+  "narration": "In nineteen oh three, two brothers who repaired bicycles in Dayton, Ohio, decided the engine would be the easy part. There was no engine.",
+  "voice_file": "voice/line_03.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 4,
@@ -54,7 +81,16 @@
    12
   ],
   "card": "Charlie Taylor. Six weeks. 12 horsepower.",
-  "narration": "Nothing on the market was light enough. Their mechanic, Charlie Taylor, built one in six weeks. Four cylinders. Twelve horsepower."
+  "narration": "Nothing on the market was light enough. Their mechanic, Charlie Taylor, built one in six weeks. Four cylinders. Twelve horsepower.",
+  "voice_file": "voice/line_04.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 5,
@@ -69,7 +105,16 @@
    12
   ],
   "card": "40 ft 4 in wingspan. 21 ft 1 in long.",
-  "narration": "The wings came first. Spruce for every straight piece. Forty feet four inches across. The whole machine, twenty one feet one inch long."
+  "narration": "The wings came first. Spruce for every straight piece. Forty feet four inches across. The whole machine, twenty one feet one inch long.",
+  "voice_file": "voice/line_05.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 6,
@@ -83,7 +128,16 @@
    12
   ],
   "card": "510 square feet of wing. Curved ribs of ash.",
-  "narration": "The curves were ash, bent into ribs, with a shallow camber of one in twenty."
+  "narration": "The curves were ash, bent into ribs, with a shallow camber of one in twenty.",
+  "voice_file": "voice/line_06.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 7,
@@ -100,7 +154,16 @@
    12
   ],
   "card": "Unbleached cotton muslin, sealed with paraffin.",
-  "narration": "Then muslin. Ordinary cotton, stitched to every rib, sealed with paraffin the way the boatmen sealed sails."
+  "narration": "Then muslin. Ordinary cotton, stitched to every rib, sealed with paraffin the way the boatmen sealed sails.",
+  "voice_file": "voice/line_07.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 8,
@@ -115,7 +178,16 @@
    12
   ],
   "card": "12 hp at 1,025 rpm. 180 lb.",
-  "narration": "The engine sat right of the centre line. The pilot lay left of it, face down, to balance it."
+  "narration": "The engine sat right of the centre line. The pilot lay left of it, face down, to balance it.",
+  "voice_file": "voice/line_08.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 9,
@@ -130,7 +202,16 @@
    12
   ],
   "card": "One chain crossed. Two propellers turning opposite ways.",
-  "narration": "Bicycle technology did the rest. Chain and sprockets, one chain crossed over, so the two propellers turned opposite ways."
+  "narration": "Bicycle technology did the rest. Chain and sprockets, one chain crossed over, so the two propellers turned opposite ways.",
+  "voice_file": "voice/line_09.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 10,
@@ -146,7 +227,16 @@
    12
   ],
   "card": "8 ft 6 in each. Cut to a shape from their own wind tunnel.",
-  "narration": "Eight foot six across, three layers of spruce, cut to a shape from their own wind tunnel. The tips were wrapped in canvas."
+  "narration": "Eight foot six across, three layers of spruce, cut to a shape from their own wind tunnel. The tips were wrapped in canvas.",
+  "voice_file": "voice/line_10.m4a",
+  "accepted": {
+   "version": 2,
+   "note": "v1 in-betweens ignored the camera move"
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 11,
@@ -162,7 +252,16 @@
    12
   ],
   "card": "Hips warp the wings. The same wires turn the rudder. Three axes.",
-  "narration": "This is the invention. He swings his hips, wires twist the wings, and the same wires swing the rudder. Bank and turn, together. The elevator in front sets the climb."
+  "narration": "This is the invention. He swings his hips, wires twist the wings, and the same wires swing the rudder. Bank and turn, together. The elevator in front sets the climb.",
+  "voice_file": "voice/line_11.m4a",
+  "accepted": {
+   "version": 2,
+   "note": "v1 in-betweens ghosted"
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 12,
@@ -178,7 +277,16 @@
    12
   ],
   "card": "60 feet of 2x4. No wheels, no runway.",
-  "narration": "No wheels. Sixty feet of timber, a dolly on bicycle hubs, and a wire holding it back."
+  "narration": "No wheels. Sixty feet of timber, a dolly on bicycle hubs, and a wire holding it back.",
+  "voice_file": "voice/line_12.m4a",
+  "accepted": {
+   "version": 2,
+   "note": "v1 in-betweens ignored the camera move"
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 13,
@@ -193,7 +301,16 @@
    12
   ],
   "card": "December 17, 1903. Wind 20 to 27 mph. Freezing.",
-  "narration": "Wilbur had won the toss three days earlier, and stalled after a hundred and five feet. They repaired it."
+  "narration": "Wilbur had won the toss three days earlier, and stalled after a hundred and five feet. They repaired it.",
+  "voice_file": "voice/line_13.m4a",
+  "accepted": {
+   "version": 3,
+   "note": "v1 faces looked like dolls; v2 had a sliver of face at the right edge"
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 14,
@@ -209,7 +326,16 @@
    12
   ],
   "card": "10:35 a.m. 12 seconds. 120 feet.",
-  "narration": "At ten thirty five, Orville flew. Twelve seconds. A hundred and twenty feet. His brother ran beside him."
+  "narration": "At ten thirty five, Orville flew. Twelve seconds. A hundred and twenty feet. His brother ran beside him.",
+  "voice_file": "voice/line_14.m4a",
+  "accepted": {
+   "version": 2,
+   "note": "v1 moving layer had beaded struts"
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 15,
@@ -224,7 +350,16 @@
    12
   ],
   "card": "175 ft. 200 ft. Then 852 ft in 59 seconds.",
-  "narration": "Then Wilbur. Eight hundred and fifty two feet, in fifty nine seconds."
+  "narration": "Then Wilbur. Eight hundred and fifty two feet, in fifty nine seconds.",
+  "voice_file": "voice/line_15.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 16,
@@ -240,7 +375,16 @@
    12
   ],
   "card": "It never flew again.",
-  "narration": "Minutes later a gust rolled it over. It never flew again."
+  "narration": "Minutes later a gust rolled it over. It never flew again.",
+  "voice_file": "voice/line_16.m4a",
+  "accepted": {
+   "version": 2,
+   "note": "v1 sand read as fog; roll now rendered on every frame"
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 17,
@@ -255,7 +399,16 @@
    12
   ],
   "card": "Four flights. Longest, 59 seconds.",
-  "narration": "The telegram home said fifty seven seconds. It was fifty nine."
+  "narration": "The telegram home said fifty seven seconds. It was fifty nine.",
+  "voice_file": "voice/line_17.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  },
  {
   "id": 18,
@@ -269,6 +422,15 @@
    12
   ],
   "card": "Smithsonian National Air and Space Museum. A piece of its wing fabric flew on Mars in 2021.",
-  "narration": "Now in the Smithsonian. A piece flew on Mars."
+  "narration": "Now in the Smithsonian. A piece flew on Mars.",
+  "voice_file": "voice/line_18.m4a",
+  "accepted": {
+   "version": 1,
+   "note": ""
+  },
+  "seed": {
+   "cycles": 0,
+   "grain": "frame number"
+  }
  }
 ]
